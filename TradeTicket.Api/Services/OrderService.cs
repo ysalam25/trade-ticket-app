@@ -37,12 +37,10 @@ public class OrderService
         {
             throw new ArgumentException($"Stock with symbol {request.Symbol} not found.");
         }
-
+        var account = await _context.Accounts.FindAsync(1) ?? throw new InvalidOperationException("Account not found."); // Assuming a single account with Id = 1 for simplicity
+        var holding = await _context.Holdings.FirstOrDefaultAsync(h => h.AccountId == account.Id && h.Symbol == request.Symbol);
         if (request.Side == OrderSide.Buy)
         {
-
-            var account = await _context.Accounts.FindAsync(1); // Assuming a single account with Id = 1 for simplicity
-            if (account == null) throw new InvalidOperationException("Account not found.");
             //work out the cost of the order
             var cost = request.Quantity * stock.Price;
             if (cost > account.Cash)
@@ -50,10 +48,8 @@ public class OrderService
                 throw new InvalidOperationException("Insufficient funds to place the order.");
             }
 
-            // Deduct the cost from the account's cash
-            account.Cash -= cost;
-            //find the holding of the account and symbol
-            var holding = await _context.Holdings.FirstOrDefaultAsync(h => h.AccountId == account.Id && h.Symbol == request.Symbol);
+            account.Cash -= cost;    
+          
             if (holding == null)
             {
                 holding = new Holding
@@ -64,13 +60,31 @@ public class OrderService
                     AverageCost = stock.Price
                 };
                 _context.Holdings.Add(holding);
-            }
-            else
+            } else
             {
                 holding.AverageCost = ((holding.AverageCost * holding.Quantity) + (stock.Price * request.Quantity)) / (holding.Quantity + request.Quantity);
                 holding.Quantity += request.Quantity;
             }
-            var order = new Order
+            
+
+        } else if(request.Side == OrderSide.Sell)
+        {
+            if(holding == null || holding.Quantity < request.Quantity)
+            {
+                throw new InvalidOperationException("Insufficient holdings to sell the requested quantity.");
+            }
+            account.Cash += request.Quantity * stock.Price;
+            holding.Quantity -= request.Quantity;   
+            if(holding.Quantity == 0)
+            {
+                _context.Holdings.Remove(holding);
+            }
+
+        } else 
+        {
+            throw new ArgumentException("Invalid order side.");
+        }
+        var order = new Order
             {
                 AccountId = account.Id,
                 Symbol = request.Symbol,
@@ -84,9 +98,7 @@ public class OrderService
 
             await _context.SaveChangesAsync();
             return order;
-
-        }
-        throw new NotImplementedException();
+        
 
     }
 }

@@ -1,0 +1,92 @@
+using TradeTicket.Api.Data;
+using TradeTicket.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace TradeTicket.Api.Services;
+
+public class OrderService
+{
+    private readonly AppDbContext _context;
+
+    public OrderService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Order> PlaceOrderAsync(PlaceOrderRequest request, string idempotencyKey)
+    {
+        if (string.IsNullOrWhiteSpace(idempotencyKey))
+        {
+            throw new ArgumentException("Idempotency key cannot be null or empty.", nameof(idempotencyKey));
+        }
+
+        var existingOrder = await _context.Orders.FirstOrDefaultAsync(o => o.IdempotencyKey == idempotencyKey);
+        if (existingOrder != null)
+        {
+            return existingOrder;
+        }
+
+        if (request.Quantity <= 0)
+        {
+            throw new ArgumentException("Quantity must be greater than zero.");
+        }
+
+        var stock = await _context.Stocks.FirstOrDefaultAsync(s => s.Symbol == request.Symbol);
+
+        if (stock == null)
+        {
+            throw new ArgumentException($"Stock with symbol {request.Symbol} not found.");
+        }
+
+        if (request.Side == OrderSide.Buy)
+        {
+
+            var account = await _context.Accounts.FindAsync(1); // Assuming a single account with Id = 1 for simplicity
+            if (account == null) throw new InvalidOperationException("Account not found.");
+            //work out the cost of the order
+            var cost = request.Quantity * stock.Price;
+            if (cost > account.Cash)
+            {
+                throw new InvalidOperationException("Insufficient funds to place the order.");
+            }
+
+            // Deduct the cost from the account's cash
+            account.Cash -= cost;
+            //find the holding of the account and symbol
+            var holding = await _context.Holdings.FirstOrDefaultAsync(h => h.AccountId == account.Id && h.Symbol == request.Symbol);
+            if (holding == null)
+            {
+                holding = new Holding
+                {
+                    AccountId = account.Id,
+                    Symbol = request.Symbol,
+                    Quantity = request.Quantity,
+                    AverageCost = stock.Price
+                };
+                _context.Holdings.Add(holding);
+            }
+            else
+            {
+                holding.AverageCost = ((holding.AverageCost * holding.Quantity) + (stock.Price * request.Quantity)) / (holding.Quantity + request.Quantity);
+                holding.Quantity += request.Quantity;
+            }
+            var order = new Order
+            {
+                AccountId = account.Id,
+                Symbol = request.Symbol,
+                Side = request.Side,
+                Quantity = request.Quantity,
+                Price = stock.Price,
+                IdempotencyKey = idempotencyKey
+            };
+
+            _context.Orders.Add(order);
+
+            await _context.SaveChangesAsync();
+            return order;
+
+        }
+        throw new NotImplementedException();
+
+    }
+}

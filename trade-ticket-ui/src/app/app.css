@@ -1,0 +1,41 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  background: #0f172a;
+  color: #fff;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { font-size: 18px; font-weight: 600; }
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.account { color: #94a3b8; font-size: 13px; }
+
+/* Market and ticket side by side, portfolio full width below */
+.layout {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.portfolio { grid-column: 1 / -1; }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+}

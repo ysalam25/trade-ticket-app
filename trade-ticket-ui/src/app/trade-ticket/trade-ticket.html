@@ -1,26 +1,39 @@
-<h2>Trade ticket</h2>
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <label>Symbol
-    <select formControlName="symbol">
-      <option>AAPL</option><option>GOOGL</option><option>MSFT</option>
-      <option>AMZN</option><option>TSLA</option>
-    </select>
-  </label>
+<section class="card">
+  <div class="card-header">
+    <h2>Trade ticket</h2>
+  </div>
 
-  <label>Side
-    <select formControlName="side">
-      <option>Buy</option><option>Sell</option>
-    </select>
-  </label>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <!-- Buy / Sell toggle (two radio buttons styled as one control) -->
+    <div class="side-toggle">
+      <label [class.active-buy]="form.controls.side.value === 'Buy'">
+        <input type="radio" formControlName="side" value="Buy"> Buy
+      </label>
+      <label [class.active-sell]="form.controls.side.value === 'Sell'">
+        <input type="radio" formControlName="side" value="Sell"> Sell
+      </label>
+    </div>
 
-  <label>Quantity
-    <input type="number" formControlName="quantity" min="1">
-  </label>
+    <label class="field">
+      <span>Symbol</span>
+      <select formControlName="symbol">
+        <option>AAPL</option><option>GOOGL</option><option>MSFT</option>
+        <option>AMZN</option><option>TSLA</option>
+      </select>
+    </label>
 
-  <button type="submit" [disabled]="form.invalid || submitting()"> 
-    {{ submitting() ? 'Sending...' : 'Place order' }}
-  </button>
-</form>
+    <label class="field">
+      <span>Quantity</span>
+      <input type="number" formControlName="quantity" min="1">
+    </label>
 
-@if (message()) { <p class="ok">{{ message() }}</p> }
-@if (error()) { <p class="err">{{ error() }}</p> }
+    <button type="submit" class="submit"
+            [class.sell]="form.controls.side.value === 'Sell'"
+            [disabled]="form.invalid || submitting()">
+      {{ submitting() ? 'Sending...' : form.controls.side.value + ' ' + form.controls.symbol.value }}
+    </button>
+  </form>
+
+  @if (message()) { <p class="alert ok">{{ message() }}</p> }
+  @if (error()) { <p class="alert err">{{ error() }}</p> }
+</section>

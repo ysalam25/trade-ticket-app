@@ -1,0 +1,76 @@
+form { display: flex; flex-direction: column; gap: 16px; }
+
+/* Buy / Sell segmented control */
+.side-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.side-toggle label {
+  position: relative;
+  text-align: center;
+  padding: 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.side-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.side-toggle label:has(input:focus-visible) { outline: 2px solid var(--primary); }
+
+.side-toggle .active-buy,
+.side-toggle .active-sell {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+.side-toggle .active-buy { color: var(--buy); }
+.side-toggle .active-sell { color: var(--sell); }
+
+/* Inputs */
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+select, input[type="number"] {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+select:focus, input[type="number"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Submit button: green for buy, red for sell */
+.submit {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--buy);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+.submit.sell { background: var(--sell); }
+.submit:hover:not(:disabled) { filter: brightness(0.94); }
+.submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Result messages */
+.alert { margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }

@@ -1,2 +1,44 @@
-.gain { color: green; }
-.loss { color: red; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.ghost {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  color: var(--text);
+}
+.ghost:hover { background: #f1f5f9; }
+
+.gain { color: var(--gain); font-weight: 600; }
+.loss { color: var(--loss); font-weight: 600; }
+
+.empty { text-align: center; color: var(--muted); padding: 24px; }
+
+@media (max-width: 600px) {
+  .stats { grid-template-columns: 1fr; }
+}

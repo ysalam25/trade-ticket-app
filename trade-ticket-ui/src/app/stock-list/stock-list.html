@@ -1,11 +1,21 @@
+<section class="card">
+  <div class="card-header">
+    <h2>Market</h2>
+    <span class="muted">{{ stocks().length }} stocks</span>
+  </div>
 
-<table>
-  <tr><th>Symbol</th><th>Name</th><th>Price</th></tr>
-  @for (stock of stocks(); track stock.id) {
-    <tr>
-      <td>{{ stock.symbol }}</td>
-      <td>{{ stock.name }}</td>
-      <td>{{ stock.price | currency }}</td>
-    </tr>
-  }
-</table>
+  <table>
+    <thead>
+      <tr><th>Symbol</th><th>Name</th><th class="num">Price</th></tr>
+    </thead>
+    <tbody>
+      @for (stock of stocks(); track stock.id) {
+        <tr>
+          <td class="symbol">{{ stock.symbol }}</td>
+          <td class="muted">{{ stock.name }}</td>
+          <td class="num">{{ stock.price | currency }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

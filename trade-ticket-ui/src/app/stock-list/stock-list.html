@@ -1,0 +1,11 @@
+
+<table>
+  <tr><th>Symbol</th><th>Name</th><th>Price</th></tr>
+  @for (stock of stocks(); track stock.id) {
+    <tr>
+      <td>{{ stock.symbol }}</td>
+      <td>{{ stock.name }}</td>
+      <td>{{ stock.price | currency }}</td>
+    </tr>
+  }
+</table>

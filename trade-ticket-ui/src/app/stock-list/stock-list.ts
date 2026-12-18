@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Api } from '../services/api';
-import { Stock } from '../model';
+import { Stock } from '../models';
 import { CurrencyPipe } from '@angular/common';
 
 @Component({

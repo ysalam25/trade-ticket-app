@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Stock } from '../model';
+import { Order, PlaceOrderRequest, Stock } from '../models';
 
 @Service()
 export class Api {
@@ -10,4 +10,11 @@ export class Api {
     getStocks() {
         return this.http.get<Stock[]>(`${this.baseUrl}/stocks`);
     }
+
+    placeOrder(request: PlaceOrderRequest, idempotencyKey: string) {
+        return  this.http.post<Order>(`${this.baseUrl}/orders`, request, {
+                    headers: { 'Idempotency-Key': idempotencyKey }
+        })
+    }
+        
 }

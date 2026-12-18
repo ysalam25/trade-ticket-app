@@ -1,0 +1,26 @@
+<h2>Trade ticket</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>Symbol
+    <select formControlName="symbol">
+      <option>AAPL</option><option>GOOGL</option><option>MSFT</option>
+      <option>AMZN</option><option>TSLA</option>
+    </select>
+  </label>
+
+  <label>Side
+    <select formControlName="side">
+      <option>Buy</option><option>Sell</option>
+    </select>
+  </label>
+
+  <label>Quantity
+    <input type="number" formControlName="quantity" min="1">
+  </label>
+
+  <button type="submit" [disabled]="form.invalid || submitting()"> 
+    {{ submitting() ? 'Sending...' : 'Place order' }}
+  </button>
+</form>
+
+@if (message()) { <p class="ok">{{ message() }}</p> }
+@if (error()) { <p class="err">{{ error() }}</p> }

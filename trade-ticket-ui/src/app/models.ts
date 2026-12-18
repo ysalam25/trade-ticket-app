@@ -19,3 +19,18 @@ export interface Order {
   price: number;
   createdAt: string;
 }
+
+export interface HoldingDto {
+  symbol: string;
+  quantity: number;
+  averageCost: number;
+  currentPrice: number;
+  marketValue: number;
+  profitLoss: number;
+}
+
+export interface PortfolioDto {
+  cash: number;
+  holdings: HoldingDto[];
+  totalValue: number;
+}

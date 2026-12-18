@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Order, PlaceOrderRequest, Stock } from '../models';
+import { Order, PlaceOrderRequest, Stock, PortfolioDto } from '../models';
 
 @Service()
 export class Api {
@@ -9,6 +9,10 @@ export class Api {
 
     getStocks() {
         return this.http.get<Stock[]>(`${this.baseUrl}/stocks`);
+    }
+
+    getPortfolio(){
+        return this.http.get<PortfolioDto>(`${this.baseUrl}/portfolio`);
     }
 
     placeOrder(request: PlaceOrderRequest, idempotencyKey: string) {

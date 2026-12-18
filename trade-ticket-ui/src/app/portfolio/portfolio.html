@@ -1,0 +1,30 @@
+<h2>Portfolio</h2>
+<button (click)="load()">Refresh</button>
+
+@if (portfolio(); as p) {
+  <p>Cash: {{ p.cash | currency }}</p>
+  <p>Total value: {{ p.totalValue | currency }}</p>
+
+  <table>
+    <tr>
+      <th>Symbol</th><th>Qty</th><th>Avg cost</th>
+      <th>Price</th><th>Market value</th><th>P/L</th>
+    </tr>
+    @for (h of p.holdings; track h.symbol) {
+      <tr>
+        <td>{{ h.symbol }}</td>
+        <td>{{ h.quantity }}</td>
+        <td>{{ h.averageCost | currency }}</td>
+        <td>{{ h.currentPrice | currency }}</td>
+        <td>{{ h.marketValue | currency }}</td>
+        <td [class.gain]="h.profitLoss > 0" [class.loss]="h.profitLoss < 0">
+          {{ h.profitLoss | currency }}
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="6">No holdings yet.</td></tr>
+    }
+  </table>
+} @else {
+  <p>Loading...</p>
+}
